@@ -1,0 +1,389 @@
+# Day 4 – Backend Development Revision Notes
+## MongoDB + Mongoose + Express CRUD API
+
+### 1. What is Mongoose?
+
+Mongoose is an ODM (Object Data Modeling) library for Node.js.
+
+**Why do we use Mongoose?**
+- To connect and interact with MongoDB.
+- To define schemas and models.
+- To perform CRUD operations.
+- To validate data.
+
+### 2. MongoDB Connection
+
+**config/db.js**
+
+```js
+import mongoose from "mongoose";
+
+const connectDB = async () => {
+  try {
+    await mongoose.connect(
+      "mongodb://127.0.0.1:27017/StudentDB"
+    );
+    console.log("MongoDB Connected Successfully");
+  } catch (error) {
+    console.log("Database Connection Failed:", error.message);
+  }
+};
+
+export default connectDB;
+```
+
+**app.js**
+
+```js
+import express from "express";
+import connectDB from "./config/db.js";
+
+const app = express();
+
+app.use(express.json());
+
+await connectDB();
+
+app.listen(3000, () => {
+  console.log("Server running on port 3000");
+});
+```
+
+**Important:**
+- `mongoose.connect()` connects Node.js to MongoDB.
+- `express.json()` reads incoming JSON request bodies.
+- `await` waits for the database connection.
+
+### 3. Schema and Model
+
+**Schema:** Defines the structure of MongoDB documents.
+
+**Model:** Used to perform CRUD operations.
+
+**models/studentModel.js**
+
+```js
+import mongoose from "mongoose";
+
+const studentSchema = new mongoose.Schema({
+  name: {
+    type: String,
+    required: true
+  },
+  age: {
+    type: Number,
+    required: true
+  },
+  email: {
+    type: String,
+    required: true,
+    unique: true
+  }
+});
+
+const Student = mongoose.model("Student", studentSchema);
+
+export default Student;
+```
+
+### 4. CRUD Operations in Mongoose
+
+CRUD stands for:
+
+- C – Create
+- R – Read
+- U – Update
+- D – Delete
+
+| Operation | Mongoose method |
+|---|---|
+| Create | `Student.create()` |
+| Read all | `Student.find()` |
+| Read one | `Student.findOne()` |
+| Read by ID | `Student.findById()` |
+| Update by ID | `Student.findByIdAndUpdate()` |
+| Delete by ID | `Student.findByIdAndDelete()` |
+
+### 5. CREATE API
+
+```js
+export const addStudent = async (req, res) => {
+  try {
+    const student = await Student.create(req.body);
+
+    res.status(201).json({
+      message: "Student added successfully",
+      data: student
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: error.message
+    });
+  }
+};
+```
+
+- `Student.create()` creates a new document.
+- `req.body` contains the incoming data.
+- `201` means resource created successfully.
+
+### 6. READ API
+
+```js
+export const getStudents = async (req, res) => {
+  try {
+    const students = await Student.find();
+
+    res.status(200).json({
+      message: "Students fetched successfully",
+      data: students
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: error.message
+    });
+  }
+};
+```
+
+**Important difference:**
+
+`find()` → Returns an array of matching documents.
+
+`findOne()` → Returns the first matching document or `null`.
+
+### 7. UPDATE API
+
+```js
+export const updateStudent = async (req, res) => {
+  try {
+    const student = await Student.findByIdAndUpdate(
+      req.params.id,
+      req.body,
+      {
+        new: true,
+        runValidators: true
+      }
+    );
+
+    if (!student) {
+      return res.status(404).json({
+        message: "Student not found"
+      });
+    }
+
+    res.status(200).json({
+      message: "Student updated successfully",
+      data: student
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: error.message
+    });
+  }
+};
+```
+
+**Important options:**
+
+- `new: true` → Returns the updated document.
+- `runValidators: true` → Runs schema validation during update.
+
+### 8. DELETE API
+
+```js
+export const deleteStudent = async (req, res) => {
+  try {
+    const student = await Student.findByIdAndDelete(
+      req.params.id
+    );
+
+    if (!student) {
+      return res.status(404).json({
+        message: "Student not found"
+      });
+    }
+
+    res.status(200).json({
+      message: "Student deleted successfully",
+      data: student
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: error.message
+    });
+  }
+};
+```
+
+**Important:**
+- Student found → Deleted document returned.
+- Student not found → Returns `null`.
+- `return` stops the function after sending the 404 response.
+
+### 9. Mongoose Validation
+
+Validation checks whether the incoming data follows schema rules.
+
+| Validator | Purpose |
+|---|---|
+| `required: true` | Field is mandatory |
+| `minlength: 3` | Minimum 3 string characters |
+| `maxlength: 20` | Maximum 20 string characters |
+| `min: 18` | Minimum numeric value |
+| `max: 60` | Maximum numeric value |
+| `enum` | Allows predefined values only |
+
+**Example:**
+
+```js
+const studentSchema = new mongoose.Schema({
+  name: {
+    type: String,
+    required: true,
+    minlength: 3,
+    maxlength: 20
+  },
+
+  age: {
+    type: Number,
+    min: 18,
+    max: 60
+  },
+
+  course: {
+    type: String,
+    enum: ["MERN", "Python", "Java"]
+  }
+});
+```
+
+**Remember:**
+- `min` → Number.
+- `minlength` → String length.
+- `max` → Number.
+- `maxlength` → String length.
+- `enum` → Allowed values only.
+
+**Note:** `unique: true` creates a unique database index; it is not a Mongoose validator.
+
+### 10. HTTP Status Codes
+
+| Status code | Meaning |
+|---|---|
+| 200 | OK – Request successful |
+| 201 | Created – New resource created |
+| 400 | Bad Request |
+| 401 | Unauthorized |
+| 403 | Forbidden |
+| 404 | Not Found |
+| 500 | Internal Server Error |
+
+### 11. Express Response Methods
+
+```js
+res.status(200).json({
+  message: "Students fetched successfully",
+  data: students
+});
+```
+
+- `res.status(200)` → Sets the HTTP status code.
+- `res.json()` → Sends JSON data to the client.
+
+### 12. Student Routes
+
+**routes/studentRoutes.js**
+
+```js
+import express from "express";
+
+import {
+  addStudent,
+  getStudents,
+  updateStudent,
+  deleteStudent
+} from "../controllers/studentController.js";
+
+const router = express.Router();
+
+router.post("/", addStudent);
+router.get("/", getStudents);
+router.put("/:id", updateStudent);
+router.delete("/:id", deleteStudent);
+
+export default router;
+```
+
+**app.js**
+
+```js
+import studentRoutes from "./routes/studentRoutes.js";
+
+app.use("/students", studentRoutes);
+```
+
+### 13. Important Postman API Endpoints
+
+Base URL: `http://localhost:3000`
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/students` | Create student |
+| GET | `/students` | Get all students |
+| PUT | `/students/:id` | Update student |
+| DELETE | `/students/:id` | Delete student |
+
+### 14. Interview Questions – Quick Revision
+
+**Q1. What is Mongoose?**
+
+Mongoose is an ODM library for Node.js. It helps us interact with MongoDB.
+
+**Q2. Difference between Schema and Model?**
+
+Schema defines the structure of MongoDB documents, and Model is used to perform CRUD operations.
+
+**Q3. Difference between find() and findOne()?**
+
+`find()` returns an array of matching documents, whereas `findOne()` returns the first matching document or null.
+
+**Q4. What is required: true?**
+
+It makes a field mandatory in a Mongoose schema.
+
+**Q5. Difference between min and minlength?**
+
+`min` validates the minimum numeric value, whereas `minlength` validates the minimum number of characters in a string.
+
+**Q6. What is enum?**
+
+Enum allows only predefined values in a Mongoose schema.
+
+**Q7. What is runValidators: true?**
+
+It runs schema validation during update operations.
+
+**Q8. What is new: true?**
+
+It returns the updated document.
+
+**Q9. Difference between findByIdAndUpdate() and findByIdAndDelete()?**
+
+The first updates a document using its ID, while the second deletes a document using its ID.
+
+**Q10. Difference between res.status() and res.json()?**
+
+`res.status()` sets the HTTP status code, while `res.json()` sends JSON data to the client.
+
+**Q11. Explain HTTP status codes 200, 201, 404 and 500.**
+
+200 – Request successful.
+
+201 – Resource created.
+
+404 – Resource not found.
+
+500 – Internal server error.
+
+---
