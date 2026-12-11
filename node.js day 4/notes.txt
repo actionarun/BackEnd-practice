@@ -1,0 +1,199 @@
+# Day 5 – Authentication & Authorization
+
+## 1. Authentication
+
+Authentication is the process of verifying the identity of a user.
+
+**Example:**
+- User enters email and password.
+- The system verifies the user details.
+- If the details are correct, login is successful.
+
+**Purpose:** To verify whether the user is genuine.
+
+## 2. Authorization
+
+Authorization is the process of checking what resources or features a user is allowed to access.
+
+**Example:**
+- Admin can access the admin dashboard.
+- Normal users cannot access the admin dashboard.
+
+**Purpose:** To control user permissions.
+
+## 3. Difference Between Authentication and Authorization
+
+| Authentication | Authorization |
+|---|---|
+| Verifies user identity. | Checks user permissions. |
+| Checks who you are. | Checks what you can access. |
+| Happens before authorization. | Happens after authentication. |
+
+## 4. Password Hashing – bcrypt
+
+bcrypt is a Node.js library used to securely hash passwords.
+
+**Why do we use bcrypt?**
+- Protects user passwords.
+- Stores hashed passwords instead of plain-text passwords.
+- Helps prevent password exposure if the database is compromised.
+
+**Important methods:**
+- `bcrypt.hash()` – Converts a plain-text password into a hashed password.
+- `bcrypt.compare()` – Checks whether the entered password matches the stored hash.
+
+**Important point:** Password hashing is one-way. We cannot decrypt a hashed password to get the original password.
+
+## 5. Salt Rounds
+
+Salt rounds define the computational cost used when hashing a password.
+
+Higher salt rounds generally make password hashing slower and more resistant to brute-force attacks, but require more processing time.
+
+## 6. JWT – JSON Web Token
+
+JWT stands for JSON Web Token.
+
+JWT is used to securely transmit information and verify a user's identity when accessing protected routes.
+
+**Why do we use JWT?**
+- To authenticate users.
+- To access protected routes.
+- To identify logged-in users.
+- To manage token expiration.
+
+### Three parts of JWT
+
+1. **Header:** Contains token type and signing algorithm.
+2. **Payload:** Contains information such as user ID and role.
+3. **Signature:** Helps verify that the token has not been modified.
+
+**Important methods:**
+- `jwt.sign()` – Creates a JWT token.
+- `jwt.verify()` – Verifies the token.
+- `expiresIn` – Defines token expiration time.
+
+**Important point:** JWT payload is encoded, not encrypted. Never store passwords or sensitive information in it.
+
+## 7. Environment Variables
+
+Environment variables are used to store sensitive configuration values.
+
+**Example:**
+- JWT secret key
+- Database connection string
+- API keys
+
+**Why do we use them?**
+- To protect sensitive information.
+- To avoid hardcoding secret values.
+- To manage configuration securely.
+
+The `.env` file should not be uploaded to GitHub.
+
+## 8. Middleware in Express.js
+
+Middleware is a function that executes during the request-response cycle.
+
+**Uses of middleware:**
+- Authentication
+- Authorization
+- Logging
+- Error handling
+- Request processing
+
+**Important parameters:**
+- `req` – Request information.
+- `res` – Response information.
+- `next()` – Passes control to the next middleware or route handler.
+
+## 9. JWT Authentication Middleware
+
+JWT authentication middleware checks whether a user has a valid JWT token.
+
+**Main responsibilities:**
+1. Get the token from the Authorization header.
+2. Check whether the token exists.
+3. Verify the token using the secret key.
+4. Attach decoded user information to the request.
+5. Allow the request to continue.
+
+**Token format:** Bearer Token.
+
+## 10. Protected Routes
+
+A protected route is an API endpoint that can only be accessed by an authenticated user.
+
+**Example:** User profile page.
+
+- Valid token – Access allowed.
+- Missing token – Access denied.
+- Invalid or expired token – Access denied.
+
+## 11. Role-Based Authorization
+
+Role-Based Authorization provides different access permissions based on user roles.
+
+**Example roles:**
+
+**Admin:**
+- Access admin dashboard.
+- Manage users.
+- Access admin-only features.
+
+**Normal User:**
+- Access permitted user features.
+- Cannot access admin-only features.
+
+**Purpose:** To control access based on user roles.
+
+## 12. HTTP Status Codes
+
+| Status Code | Meaning |
+|---|---|
+| 200 | OK – Request successful |
+| 201 | Created – Resource created |
+| 400 | Bad Request |
+| 401 | Unauthorized – Authentication failed |
+| 403 | Forbidden – No permission |
+| 404 | Not Found |
+| 409 | Conflict – Duplicate resource |
+| 500 | Internal Server Error |
+
+**Important difference:**
+- 401 – User is not properly authenticated.
+- 403 – User is authenticated but does not have permission.
+
+## 13. Day 5 Practical Topics Completed
+
+- Authentication and Authorization
+- Password hashing using bcrypt
+- Salt rounds
+- JWT token generation
+- Environment variables
+- Register API
+- Login API
+- JWT authentication middleware
+- Protected profile route
+- Role-Based Authorization
+- Admin-only route
+- Postman testing
+
+## 14. Interview Revision Questions
+
+1. What is Authentication?
+2. What is Authorization?
+3. What is the difference between Authentication and Authorization?
+4. What is bcrypt?
+5. Why do we use password hashing?
+6. What is JWT?
+7. What are the three parts of JWT?
+8. What is the purpose of `jwt.sign()`?
+9. What is the purpose of `jwt.verify()`?
+10. What is Middleware in Express.js?
+11. What is the purpose of `next()`?
+12. What is a Protected Route?
+13. What is Role-Based Authorization?
+14. What is the difference between 401 and 403?
+
+**Day 5 Completed Successfully!**
