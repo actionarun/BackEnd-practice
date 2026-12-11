@@ -47,7 +47,10 @@ export const login = async (req,res)=>{
         }
 
         const token =jwt.sign(  //jwt.sign() → Token create pannum.
-    { userId: user._id },  //user._id → Login panna user-oda ID.
+    { userId: user._id,  //user._id → Login panna user-oda ID.
+         role: user.role  //role – User user-ah illa admin-ah nu token-la store aagum.
+
+     },  
     process.env.JWT_SECRET,  //process.env.JWT_SECRET → Secret key.
     { expiresIn: "1d" }  //- expiresIn: "1d" → One day-la token expire aagum.
 );
